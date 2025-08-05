@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Конструктор промптов ChatGPT</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f4f8;
+      margin: 0;
+      padding: 30px;
+      max-width: 800px;
+      margin: auto;
+    }
+    h1 {
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    select,
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    input[type="radio"],
+    input[type="checkbox"] {
+      margin-right: 8px;
+    }
+    .options {
+      margin-left: 10px;
+    }
+    #output {
+      background: #fff;
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin-top: 20px;
+      white-space: pre-wrap;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .copy-btn {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:active {
+      background: #0056b3;
+    }
+    .success {
+      color: green;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🛠 Конструктор промптов для ChatGPT</h1>
+
+  <div class="form-group">
+    <label for="task">Тип задачи</label>
+    <select id="task" onchange="updatePrompt()">
+      <option value="Написать письмо">Написать письмо</option>
+      <option value="Сделать перевод">Сделать перевод</option>
+      <option value="Создать описание">Создать описание</option>
+      <option value="Составить план">Составить план</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Описание задачи</label>
+    <textarea id="description" placeholder="Введите описание..." oninput="updatePrompt()"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>Тон общения</label>
+    <div class="options">
+      <label><input type="radio" name="tone" value="Дружелюбный" checked onchange="updatePrompt()"> Дружелюбный</label><br />
+      <label><input type="radio" name="tone" value="Формальный" onchange="updatePrompt()"> Формальный</label><br />
+      <label><input type="radio" name="tone" value="Креативный" onchange="updatePrompt()"> Креативный</label>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Дополнительные требования</label>
+    <div class="options">
+      <label><input type="checkbox" value="Добавь эмодзи" onchange="updatePrompt()"> Добавь эмодзи</label><br />
+      <label><input type="checkbox" value="Будь кратким" onchange="updatePrompt()"> Будь кратким</label><br />
+      <label><input type="checkbox" value="Добавь примеры" onchange="updatePrompt()"> Добавь примеры</label>
+    </div>
+  </div>
+
+  <div id="output">Промпт будет сгенерирован здесь...</div>
+  <button class="copy-btn" onclick="copyPrompt()">📋 Скопировать промпт</button>
+  <div id="copyStatus"></div>
+
+  <script>
+    function updatePrompt() {
+      const task = document.getElementById('task').value;
+      const desc = document.getElementById('description').value.trim();
+      const tone = document.querySelector('input[name="tone"]:checked')?.value;
+      const extras = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+      const result = `Ты — помощник на основе ИИ.\n\nТип задачи: ${task}\nОписание: ${desc || '[не указано]'}\nТон общения: ${tone}\nДополнительно: ${extras.length ? extras.join(', ') : 'нет'}\n\nСгенерируй результат, соответствующий этим параметрам.`;
+
+      document.getElementById('output').innerText = result;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('output').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const status = document.getElementById('copyStatus');
+        status.innerText = "✅ Промпт скопирован!";
+        status.className = "success";
+        setTimeout(() => status.innerText = "", 2000);
+      });
+    }
+
+    // генерация при загрузке
+    window.onload = updatePrompt;
+  </script>
+</body>
+</html>
